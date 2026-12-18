@@ -1,5 +1,5 @@
 // Offline cache. Bump CACHE whenever any file changes so the iPad picks up the new version.
-const CACHE = 'orbital-frontier-v1';
+const CACHE = 'orbital-frontier-v2';
 const FILES = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'apple-touch-icon.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
