@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Orbital">
+<meta name="theme-color" content="#081421">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<title>Orbital Frontier 2.1 — Aerospace Edition</title>
+<style>
+:root{--bg:#07111e;--panel:#101f31;--panel2:#14283d;--line:#29445e;--text:#e8f1fb;--muted:#9bb0c6;--cyan:#54d6e8;--gold:#ffc56b;--green:#8be0b0;--red:#ff8585}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -10%,#173553 0,#091625 45%,#050b13 100%);color:var(--text);font:14px/1.4 system-ui,-apple-system,Segoe UI,sans-serif}
+header{padding:calc(16px + env(safe-area-inset-top)) 18px 16px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;background:#081421e8}
+h1{font-size:20px;margin:0;letter-spacing:.04em}header small{color:var(--muted)}.pill{border:1px solid var(--line);padding:6px 10px;border-radius:99px;color:var(--cyan);font-size:12px}
+nav{display:flex;gap:6px;padding:10px 14px;overflow:auto;border-bottom:1px solid var(--line);background:#0a1725}
+button,select,input{font:inherit}button{background:#183149;color:var(--text);border:1px solid #35546f;border-radius:8px;padding:9px 12px;cursor:pointer}button:hover{border-color:var(--cyan);background:#20415c}button:disabled{opacity:.4;cursor:not-allowed}.tab{white-space:nowrap}.tab.active{background:#1b5264;border-color:var(--cyan);color:#fff}
+main{max-width:1250px;margin:auto;padding:14px;display:grid;grid-template-columns:minmax(0,1.65fr) minmax(270px,.85fr);gap:14px}
+.panel{background:linear-gradient(160deg,#12263a,#0c1a2a);border:1px solid var(--line);border-radius:12px;padding:14px;min-width:0;box-shadow:0 12px 35px #0003}
+.panel h2{font-size:15px;margin:0 0 12px;color:#cde8f7;letter-spacing:.04em;text-transform:uppercase}
+#view{width:100%;height:auto;display:block;aspect-ratio:16/9;background:#030914;border:1px solid #203b54;border-radius:8px;touch-action:none}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:10px}.stat{background:#091725;border:1px solid #203b54;border-radius:8px;padding:8px}.stat span{display:block;color:var(--muted);font-size:11px}.stat b{font-size:16px;font-variant-numeric:tabular-nums}
+.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.split{display:flex;justify-content:space-between;align-items:center;gap:8px}.muted{color:var(--muted)}.small{font-size:12px}.parts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.part{padding:9px;text-align:left;min-height:54px}.part b{display:block}.part small{color:var(--muted)}
+.stack{display:flex;flex-direction:column-reverse;align-items:center;gap:3px;min-height:190px;padding:12px;background:#081522;border:1px dashed #35516b;border-radius:9px}.piece{width:76%;max-width:210px;text-align:center;padding:6px 3px;border:1px solid #5b829f;border-radius:5px;background:linear-gradient(90deg,#24435d,#456982,#24435d);font-size:11px}.piece.engine{background:linear-gradient(90deg,#673f32,#b16b3c,#673f32)}.piece.separator{background:#7b6a37}.piece.capsule{background:linear-gradient(90deg,#526a7b,#b8c7ce,#526a7b);color:#07111e}
+input[type=range]{width:100%;accent-color:var(--cyan)}select{background:#0b1a29;color:var(--text);border:1px solid var(--line);border-radius:7px;padding:8px}
+.hidden{display:none!important}.log{height:145px;overflow:auto;background:#07131f;border:1px solid #203b54;border-radius:8px;padding:8px;font:12px/1.6 ui-monospace,monospace;color:#a8c4d8}.log div{border-bottom:1px solid #172d40;padding:2px 0}
+.controlgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}.controlgrid button{padding:13px 5px}.bar{height:7px;background:#091522;border-radius:9px;overflow:hidden}.bar i{display:block;height:100%;background:linear-gradient(90deg,#3a9fb8,#7ce0dc);width:0}
+.mission{padding:10px;border:1px solid var(--line);border-radius:8px;margin:7px 0;background:#0a1928}.mission.done{border-color:#4c9e79}.mission p{margin:4px 0;color:var(--muted);font-size:12px}
+footer{max-width:1250px;margin:auto;padding:0 14px 20px;color:var(--muted);font-size:11px}
+@media(max-width:800px){main{grid-template-columns:1fr;padding:9px}.stats{grid-template-columns:repeat(2,1fr)}header{padding:12px}h1{font-size:17px}.panel{padding:11px}}
+</style>
+</head>
+<body>
+<header><div><h1>ORBITAL FRONTIER <span style="color:var(--cyan)">2.1</span></h1><small>Aerospace Edition · standalone flight & vehicle simulator</small></div><div class="row"><span class="pill" id="phasePill">VEHICLE ASSEMBLY</span><span class="pill" id="funds">₡ 12,000</span></div></header>
+<nav>
+<button class="tab active" data-tab="build">Vehicle Assembly</button><button class="tab" data-tab="flight">Flight Deck</button><button class="tab" data-tab="nav">Navigation</button><button class="tab" data-tab="tech">Technology</button><button class="tab" data-tab="career">Career</button>
+</nav>
+<main>
+<section class="panel" id="build">
+<h2>Launch vehicle workshop</h2>
+<div class="split"><span class="muted small">Add components to build from the engine upward.</span><button id="clearBuild">Reset vehicle</button></div>
+<div class="row" style="align-items:flex-start;margin-top:12px">
+<div style="flex:1;min-width:230px"><div class="parts" id="parts"></div></div>
+<div style="flex:1;min-width:230px"><div class="stack" id="stack"></div><div class="stats">
+<div class="stat"><span>Wet mass</span><b id="mass">—</b></div><div class="stat"><span>Thrust</span><b id="thrust">—</b></div><div class="stat"><span>Initial TWR</span><b id="twr">—</b></div>
+</div><p class="small muted">TWR above 1.2 is recommended for liftoff. Add a capsule, tanks and an engine before rollout.</p><button id="rollout" style="width:100%">Roll out to launch pad</button></div>
+</div>
+</section>
+<section class="panel" id="flight" style="display:none">
+<div class="split"><h2>Flight deck</h2><span class="pill" id="flightState">PAD</span></div>
+<canvas id="view" width="1000" height="562"></canvas>
+<div class="stats">
+<div class="stat"><span>Altitude</span><b id="alt">0.0 km</b></div><div class="stat"><span>Velocity</span><b id="vel">0.00 km/s</b></div><div class="stat"><span>Apoapsis</span><b id="apo">—</b></div><div class="stat"><span>Periapsis</span><b id="peri">—</b></div><div class="stat"><span>Mass</span><b id="flightMass">—</b></div><div class="stat"><span>G-force</span><b id="gforce">1.00 g</b></div>
+</div>
+<div style="margin-top:12px"><div class="split"><label for="throttle">Throttle</label><b id="throttleVal">0%</b></div><input id="throttle" type="range" min="0" max="100" value="0"></div>
+<div class="controlgrid" style="margin-top:10px"><button id="left">◀ Rotate</button><button id="stage">Separate stage</button><button id="right">Rotate ▶</button><button id="cutoff">Engine cutoff</button><button id="warp">Time warp ×1</button><button id="save">Save flight</button></div>
+<p class="small muted">Keyboard: A/D rotate · W/S throttle · Space stage · X cutoff · +/- time warp. On touchscreens use the controls above.</p>
+</section>
+<section class="panel" id="nav" style="display:none">
+<h2>Mission navigation</h2><p class="muted small">Select a destination. Transfer planning estimates a simplified departure burn; it is not a full n-body trajectory solver.</p>
+<div id="destinations" class="parts"></div>
+<div class="mission"><b id="destName">Moon transfer</b><p id="destInfo">Plan a transfer from Earth orbit.</p><div class="stats"><div class="stat"><span>Estimated Δv</span><b id="dv">3.20 km/s</b></div><div class="stat"><span>Travel time</span><b id="travel">3 days</b></div><div class="stat"><span>Arrival orbit</span><b id="arrival">100 km</b></div></div><button id="transfer" style="width:100%;margin-top:10px">Execute transfer (requires stable orbit)</button></div>
+<div class="panel" style="padding:10px"><h2>System map</h2><canvas id="map" width="900" height="300" style="width:100%;height:auto;background:#06101d;border-radius:7px"></canvas></div>
+</section>
+<section class="panel" id="tech" style="display:none">
+<h2>Research & development</h2><p class="muted small">Complete missions to earn science. Research improves propulsion efficiency and vehicle capability.</p>
+<div class="mission"><div class="split"><b>Advanced turbopumps</b><b>25 science</b></div><p>Increase engine specific impulse by 8%.</p><button data-tech="pump">Research</button></div>
+<div class="mission"><div class="split"><b>Lightweight structures</b><b>35 science</b></div><p>Reduce dry mass of tanks and structural parts by 7%.</p><button data-tech="light">Research</button></div>
+<div class="mission"><div class="split"><b>Precision guidance</b><b>50 science</b></div><p>Improved flight instrumentation and orbital prediction.</p><button data-tech="guidance">Research</button></div>
+<div class="stats"><div class="stat"><span>Science</span><b id="science">0</b></div><div class="stat"><span>Research level</span><b id="researchLevel">0 / 3</b></div></div>
+</section>
+<section class="panel" id="career" style="display:none">
+<h2>Career control</h2><div class="stats"><div class="stat"><span>Funds</span><b id="careerFunds">₡12,000</b></div><div class="stat"><span>Science</span><b id="careerScience">0</b></div><div class="stat"><span>Flights</span><b id="launchCount">0</b></div></div>
+<div id="missions"></div><h2 style="margin-top:16px">Mission control log</h2><div class="log" id="log"></div>
+</section>
+<aside class="panel" id="side">
+<h2>Vehicle telemetry</h2><div class="split"><span class="muted">Vehicle</span><b id="vehicleName">Frontier I</b></div><div class="split"><span class="muted">Configuration</span><b id="config">Unbuilt</b></div><div style="margin:12px 0"><div class="split small"><span>Propellant load</span><b id="fuelText">0%</b></div><div class="bar"><i id="fuelBar"></i></div></div>
+<h2 style="margin-top:18px">Flight computer</h2><div class="split small"><span class="muted">Current body</span><b id="bodyName">Earth</b></div><div class="split small"><span class="muted">Mission phase</span><b id="phase">Assembly</b></div><div class="split small"><span class="muted">Orbital status</span><b id="orbitStatus">Not in flight</b></div>
+<p class="small muted" style="margin-top:15px">Simulation model: 2D planar, variable-mass rocket equation, central-body gravity and approximate atmospheric drag. Use stable orbit before attempting transfers.</p>
+</aside>
+</main>
+<footer>Orbital Frontier is an original educational game prototype. Flight dynamics are simplified for playability; it is not suitable for real-world aerospace design or navigation.</footer>
+<script>
+(()=>{
+const $=id=>document.getElementById(id);
+const bodies={Earth:{mu:398600,r:6371,atm:100,rho:1.225,H:8.5,color:'#397db1'},Moon:{mu:4904.9,r:1737,atm:0,rho:0,H:1,color:'#9a9da5'},Mars:{mu:42828,r:3389.5,atm:125,rho:.020,H:11.1,color:'#b86b4e'},Venus:{mu:324859,r:6051.8,atm:250,rho:65,H:15.9,color:'#c79b5a'},Mercury:{mu:22032,r:2439.7,atm:0,rho:0,H:1,color:'#a99c8b'},Jupiter:{mu:126686534,r:69911,atm:500,rho:.16,H:27,color:'#c79a72'},Saturn:{mu:37931187,r:58232,atm:500,rho:.19,H:45,color:'#d2b982'}};
+const catalog=[
+{id:'capsule',name:'Crew capsule',mass:2.2,fuel:0,thrust:0,isp:0,kind:'capsule',cost:1200},
+{id:'tankS',name:'Small fuel tank',mass:.45,fuel:8,thrust:0,isp:0,kind:'tank',cost:500},
+{id:'tankL',name:'Large fuel tank',mass:1.1,fuel:22,thrust:0,isp:0,kind:'tank',cost:1100},
+{id:'merlin',name:'Merlin engine',mass:.8,fuel:0,thrust:845,isp:282,kind:'engine',cost:1800},
+{id:'raptor',name:'Raptor engine',mass:1.6,fuel:0,thrust:2200,isp:330,kind:'engine',cost:3200},
+{id:'vac',name:'Vacuum engine',mass:1.1,fuel:0,thrust:980,isp:348,kind:'engine',cost:2200},
+{id:'sep',name:'Stage separator',mass:.15,fuel:0,thrust:0,isp:0,kind:'separator',cost:350},
+{id:'fins',name:'Stability fins',mass:.2,fuel:0,thrust:0,isp:0,kind:'fins',cost:250},
+{id:'legs',name:'Landing legs',mass:.35,fuel:0,thrust:0,isp:0,kind:'legs',cost:400},
+{id:'solar',name:'Solar array',mass:.12,fuel:0,thrust:0,isp:0,kind:'solar',cost:300},
+{id:'shield',name:'Heat shield',mass:.5,fuel:0,thrust:0,isp:0,kind:'shield',cost:550}
+];
+const destinations=[['Moon',3.2,3,'100 km'],['Mars',5.8,210,'250 km'],['Venus',4.1,120,'200 km'],['Mercury',7.5,90,'100 km'],['Jupiter',9.8,850,'1,000 km'],['Saturn',11.2,1200,'1,000 km']];
+let S={parts:[],phase:'build',body:'Earth',x:0,y:6371.5,vx:0,vy:0,angle:Math.PI/2,throttle:0,fuel:0,mass:0,apo:0,peri:0,g:1,science:0,cash:12000,launches:0,warp:1,selected:'Moon',tech:{},missions:{orbit:false,moon:false,mars:false},logs:[],time:0,engine:false,orbit:false};
+const log=t=>{S.logs.unshift(`[T+${S.time.toFixed(0)}s] ${t}`);S.logs=S.logs.slice(0,50);renderLog()};
+function renderLog(){$('log').innerHTML=S.logs.map(x=>`<div>${x}</div>`).join('')}
+function addPart(id){let p=catalog.find(x=>x.id===id);if(!p)return;if(S.cash<p.cost){log('Insufficient funds.');return}S.cash-=p.cost;S.parts.push({...p});log(`${p.name} added to vehicle.`);renderBuild();renderCommon()}
+function totals(){let parts=activeParts();let dry=parts.reduce((a,p)=>a+p.mass,0),fuel=parts.reduce((a,p)=>a+p.fuel,0),eng=parts.filter(p=>p.kind==='engine').reduce((a,p)=>a+p.thrust,0);return{dry,fuel,thrust:eng,mass:dry+fuel}}
+function activeParts(){let i=S.parts.lastIndexOf(catalog.find(p=>p.kind==='separator'));return i<0?S.parts:S.parts.slice(i+1)}
+function renderBuild(){ $('stack').innerHTML=S.parts.length?S.parts.map((p,i)=>`<div class="piece ${p.kind}" title="Tap to remove" data-remove="${i}">${p.name} · ${p.mass.toFixed(2)} t</div>`).join(''):'<span class="muted small">No components installed</span>';document.querySelectorAll('[data-remove]').forEach(el=>el.onclick=()=>{let i=+el.dataset.remove,p=S.parts.splice(i,1)[0];S.cash+=Math.round(p.cost*.6);log(`${p.name} removed; partial refund issued.`);renderBuild();renderCommon()});let t=totals();$('mass').textContent=t.mass.toFixed(2)+' t';$('thrust').textContent=t.thrust.toLocaleString()+' kN';$('twr').textContent=t.mass?(t.thrust/(t.mass*9.81)).toFixed(2):'—';$('config').textContent=S.parts.length?S.parts.length+' components':'Unbuilt';$('rollout').disabled=!(S.parts.some(p=>p.kind==='capsule')&&S.parts.some(p=>p.kind==='engine')&&t.thrust>0)}
+function renderCommon(){$('funds').textContent='₡ '+S.cash.toLocaleString();$('careerFunds').textContent='₡ '+S.cash.toLocaleString();$('careerScience').textContent=S.science;$('science').textContent=S.science;$('launchCount').textContent=S.launches;$('fuelText').textContent=(S.fuel?Math.round(S.fuel/Math.max(1,S.fuelMax)*100):0)+'%';$('fuelBar').style.width=(S.fuel?Math.round(S.fuel/Math.max(1,S.fuelMax)*100):0)+'%';$('bodyName').textContent=S.body;$('phase').textContent=S.phase;$('phasePill').textContent=S.phase.toUpperCase();$('orbitStatus').textContent=S.orbit?'Stable orbit':S.phase==='flight'?'Suborbital':'Not in flight';$('researchLevel').textContent=Object.keys(S.tech).length+' / 3';renderMissions()}
+function renderMissions(){let ms=[['orbit','Reach stable Earth orbit','Establish a closed orbit with periapsis above the atmosphere.',2500,20],['moon','Reach the Moon','Complete a transfer to lunar space.',5000,35],['mars','Reach Mars','Complete a transfer to Mars.',9000,60]];$('missions').innerHTML=ms.map(m=>`<div class="mission ${S.missions[m[0]]?'done':''}"><div class="split"><b>${m[1]}</b><b>${S.missions[m[0]]?'COMPLETE':'₡'+m[3].toLocaleString()}</b></div><p>${m[2]}</p><span class="small muted">Reward: ${m[3]} funds · ${m[4]} science</span></div>`).join('')}
+function switchTab(tab){document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));['build','flight','nav','tech'].forEach(id=>$(id).style.display=id===tab?'block':'none');$('career').style.display=tab==='career'?'block':'none';}
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>switchTab(b.dataset.tab));
+$('parts').innerHTML=catalog.map(p=>`<button class="part" data-part="${p.id}"><b>${p.name}</b><small>${p.mass} t · ₡${p.cost}</small></button>`).join('');
+document.querySelectorAll('[data-part]').forEach(b=>b.onclick=()=>addPart(b.dataset.part));
+$('clearBuild').onclick=()=>{if(S.phase==='flight')return;S.cash+=Math.round(S.parts.reduce((a,p)=>a+p.cost*.6,0));S.parts=[];renderBuild();renderCommon();log('Vehicle reset.')};
+$('rollout').onclick=()=>{let t=totals();S.phase='pad';S.body='Earth';S.x=0;S.y=6371.5;S.vx=0;S.vy=0;S.angle=Math.PI/2;S.throttle=0;S.fuel=t.fuel;S.fuelMax=t.fuel;S.mass=t.mass;S.orbit=false;S.engine=false;S.launches++;$('throttle').value=0;renderCommon();renderFlight();switchTab('flight');log('Vehicle rolled to pad. Flight systems nominal.')};
+function renderFlight(){ $('flightState').textContent=S.phase.toUpperCase();$('alt').textContent=Math.max(0,Math.hypot(S.x,S.y)-bodies[S.body].r).toFixed(1)+' km';$('vel').textContent=Math.hypot(S.vx,S.vy).toFixed(3)+' km/s';$('apo').textContent=S.apo?S.apo.toFixed(0)+' km':'—';$('peri').textContent=S.peri?S.peri.toFixed(0)+' km':'—';$('flightMass').textContent=S.mass.toFixed(2)+' t';$('gforce').textContent=S.g.toFixed(2)+' g';$('throttleVal').textContent=Math.round(S.throttle*100)+'%';$('throttle').value=S.throttle*100;drawFlight();renderCommon()}
+function orbitCalc(){let b=bodies[S.body],r=Math.hypot(S.x,S.y),v2=S.vx*S.vx+S.vy*S.vy,energy=v2/2-b.mu/r,h=S.x*S.vy-S.y*S.vx,e2=1+2*energy*h*h/(b.mu*b.mu);if(energy<0&&e2>=0){let a=-b.mu/(2*energy),e=Math.sqrt(Math.max(0,e2));S.apo=a*(1+e)-b.r;S.peri=a*(1-e)-b.r;S.orbit=S.peri>b.atm}else{S.apo=0;S.peri=0;S.orbit=false}}
+function stage(){let i=S.parts.map(p=>p.kind).lastIndexOf('separator');if(i<0){log('No separator available.');return}let removed=S.parts.splice(0,i+1);let lost=removed.reduce((a,p)=>a+p.mass+p.fuel,0);S.mass=Math.max(.1,S.mass-lost);S.fuel=Math.max(0,S.fuel-removed.reduce((a,p)=>a+p.fuel,0));log('Stage separated. '+removed.length+' lower-stage components discarded.');renderBuild();renderCommon()}
+function physics(dt){if(S.phase!=='flight')return;let b=bodies[S.body],r=Math.hypot(S.x,S.y),alt=r-b.r,grav=b.mu/(r*r),gx=-S.x/r*grav,gy=-S.y/r*grav;let thrust=0,isp=0;let engines=activeParts().filter(p=>p.kind==='engine');if(S.engine&&S.fuel>0&&engines.length){thrust=engines.reduce((a,p)=>a+p.thrust,0);isp=engines.reduce((a,p)=>a+p.isp,0)/engines.length;if(S.tech.pump)isp*=1.08;let flow=thrust*1000/(isp*9.80665);let burn=Math.min(S.fuel,flow*S.throttle*dt/1000);S.fuel-=burn;S.mass=Math.max(.1,S.mass-burn);let acc=thrust*S.throttle/(S.mass*1000);gx+=Math.cos(S.angle)*acc;gy+=Math.sin(S.angle)*acc;if(S.fuel<=0){S.engine=false;S.throttle=0;log('Propellant depleted. Engine shutdown.')}}let speed=Math.hypot(S.vx,S.vy),rho=alt>=0&&alt<b.atm?b.rho*Math.exp(-alt/b.H):0;if(rho>0&&speed>0){let drag=.5*rho*(speed*1000)**2*.8*5/(S.mass*1000)/1000;gx-=S.vx/speed*drag;gy-=S.vy/speed*drag}S.g=Math.hypot(gx,gy)/(b.mu/(r*r));S.vx+=gx*dt;S.vy+=gy*dt;S.x+=S.vx*dt;S.y+=S.vy*dt;S.time+=dt;if(Math.hypot(S.x,S.y)<b.r){S.phase='crashed';S.engine=false;S.throttle=0;log('Vehicle impacted the surface. Flight terminated.')}orbitCalc();if(S.orbit&&!S.missions.orbit){S.missions.orbit=true;S.cash+=2500;S.science+=20;log('MISSION COMPLETE: Stable Earth orbit. Rewards credited.')}if(alt>200000){S.phase='lost';log('Vehicle exceeded simulation bounds.')} }
+function drawFlight(){let c=$('view'),ctx=c.getContext('2d'),w=c.width,h=c.height;ctx.clearRect(0,0,w,h);let g=ctx.createLinearGradient(0,0,0,h);g.addColorStop(0,'#030916');g.addColorStop(.65,'#102c48');g.addColorStop(1,'#1c3850');ctx.fillStyle=g;ctx.fillRect(0,0,w,h);for(let i=0;i<150;i++){let x=(i*197+43)%w,y=(i*83+17)%h;ctx.fillStyle=i%5?'#b8d4e8':'#fff';ctx.globalAlpha=.25+(i%7)/12;ctx.fillRect(x,y,i%9===0?2:1,i%9===0?2:1)}ctx.globalAlpha=1;let b=bodies[S.body],alt=Math.max(0,Math.hypot(S.x,S.y)-b.r),groundY=h-65;ctx.fillStyle=b.color;ctx.beginPath();ctx.ellipse(w/2,groundY+110,530,190,0,Math.PI,Math.PI*2);ctx.fill();ctx.strokeStyle='#8bd9e8';ctx.globalAlpha=.5;ctx.beginPath();ctx.ellipse(w/2,groundY+110,530,190,0,Math.PI,Math.PI*2);ctx.stroke();ctx.globalAlpha=1;let x=w/2,y=groundY- Math.min(alt*1.1,350);ctx.save();ctx.translate(x,y);ctx.rotate(S.angle-Math.PI/2);ctx.fillStyle='#d9e5eb';ctx.beginPath();ctx.moveTo(0,-28);ctx.lineTo(10,0);ctx.lineTo(8,24);ctx.lineTo(-8,24);ctx.lineTo(-10,0);ctx.closePath();ctx.fill();ctx.fillStyle='#4f7187';ctx.fillRect(-7,1,14,13);if(S.engine&&S.throttle>0){ctx.fillStyle='#ffb65e';ctx.beginPath();ctx.moveTo(-5,24);ctx.lineTo(0,24+10+Math.random()*18*S.throttle);ctx.lineTo(5,24);ctx.fill()}ctx.restore();ctx.fillStyle='#dceaf7';ctx.font='16px system-ui';ctx.fillText(S.body+' · '+S.phase.toUpperCase(),22,30);ctx.font='13px system-ui';ctx.fillStyle='#a9c4d8';ctx.fillText('Altitude '+alt.toFixed(1)+' km',22,52);ctx.fillText('Simulation time '+S.time.toFixed(1)+' s',22,72);ctx.fillText('Velocity '+Math.hypot(S.vx,S.vy).toFixed(3)+' km/s',22,92);if(S.phase==='pad'){ctx.fillStyle='#fff';ctx.fillText('PAD READY — increase throttle and ignite',w/2-145,40)}if(S.phase==='crashed'||S.phase==='lost'){ctx.fillStyle='#ff9696';ctx.font='bold 28px system-ui';ctx.fillText(S.phase==='crashed'?'FLIGHT TERMINATED':'MISSION LOST',w/2-145,h/2)}}
+$('throttle').oninput=e=>{S.throttle=+e.target.value/100;$('throttleVal').textContent=e.target.value+'%'};
+function ignite(){if(S.phase==='pad'){S.phase='flight';S.engine=true;log('Main engine ignition. Liftoff sequence initiated.')}else if(S.phase==='flight'){S.engine=true;log('Engine ignition command accepted.')}renderFlight()}
+function rotate(v){S.angle+=v}
+$('left').onclick=()=>rotate(-.08);$('right').onclick=()=>rotate(.08);$('stage').onclick=stage;$('cutoff').onclick=()=>{S.engine=false;S.throttle=0;renderFlight();log('Engine cutoff.')};
+$('warp').onclick=()=>{S.warp=S.warp===1?5:S.warp===5?20:S.warp===20?50:1;$('warp').textContent='Time warp ×'+S.warp};
+$('save').onclick=()=>{try{localStorage.setItem('orbitalFrontierSave',JSON.stringify(S));log('Flight saved in this browser.')}catch(e){log('Save unavailable in this browser.')}};
+function key(e){if(['INPUT'].includes(e.target.tagName))return;let k=e.key.toLowerCase();if(k==='a')rotate(-.04);if(k==='d')rotate(.04);if(k==='w')S.throttle=Math.min(1,S.throttle+.05);if(k==='s')S.throttle=Math.max(0,S.throttle-.05);if(k==='x'){S.engine=false;S.throttle=0}if(k===' '){e.preventDefault();stage()}if(k==='+'||k==='=')S.warp=Math.min(50,S.warp*2);if(k==='-')S.warp=Math.max(1,S.warp/2);$('throttle').value=S.throttle*100}window.addEventListener('keydown',key);
+$('rollout').disabled=true;
+function drawMap(){let c=$('map'),ctx=c.getContext('2d'),w=c.width,h=c.height;ctx.fillStyle='#06101d';ctx.fillRect(0,0,w,h);let names=['Mercury','Venus','Earth','Mars','Jupiter','Saturn'];names.forEach((n,i)=>{let x=70+i*150,y=145;ctx.strokeStyle='#203b53';ctx.beginPath();ctx.arc(70,145,28+i*18,0,Math.PI*2);ctx.stroke();ctx.fillStyle=bodies[n].color;ctx.beginPath();ctx.arc(x,y,7+i*.8,0,Math.PI*2);ctx.fill();ctx.fillStyle='#d4e2ef';ctx.font='17px system-ui';ctx.fillText(n,x-24,180);});ctx.fillStyle='#9db5c9';ctx.font='13px system-ui';ctx.fillText('Schematic only · not to scale',15,25)}
+drawMap();
+$('destinations').innerHTML=destinations.map(d=>`<button class="part" data-dest="${d[0]}"><b>${d[0]}</b><small>Δv ${d[1]} km/s · ${d[2]} days</small></button>`).join('');
+function selectDest(name){S.selected=name;let d=destinations.find(x=>x[0]===name);$('destName').textContent=name+' transfer';$('destInfo').textContent='Transfer from Earth orbit to '+name+'. Requires a stable departure orbit and sufficient propellant.';$('dv').textContent=d[1].toFixed(2)+' km/s';$('travel').textContent=d[2]+' days';$('arrival').textContent=d[3]}
+document.querySelectorAll('[data-dest]').forEach(b=>b.onclick=()=>selectDest(b.dataset.dest));selectDest('Moon');
+$('transfer').onclick=()=>{if(!S.orbit||S.body!=='Earth'){log('Transfer unavailable: establish stable Earth orbit first.');return}let d=destinations.find(x=>x[0]===S.selected);if(S.fuel<d[1]*.7){log('Insufficient propellant reserve for this transfer estimate.');return}S.fuel-=d[1]*.7;S.body=S.selected;S.x=0;S.y=bodies[S.body].r+parseFloat(d[3].replace(/[^0-9.]/g,''));S.vx=Math.sqrt(bodies[S.body].mu/Math.hypot(S.x,S.y));S.vy=0;S.phase='flight';S.orbit=true;S.apo=S.peri=Math.hypot(S.x,S.y)-bodies[S.body].r;S.missions[S.body.toLowerCase()]=true;let reward=S.body==='Moon'?5000:S.body==='Mars'?9000:0,science=S.body==='Moon'?35:S.body==='Mars'?60:10;S.cash+=reward;S.science+=science;log('Transfer complete. Arrived in '+S.body+' orbit.');renderFlight();renderCommon()};
+document.querySelectorAll('[data-tech]').forEach(b=>b.onclick=()=>{let id=b.dataset.tech,cost={pump:25,light:35,guidance:50}[id];if(S.tech[id]){log('Technology already researched.');return}if(S.science<cost){log('Not enough science points.');return}S.science-=cost;S.tech[id]=true;b.disabled=true;b.textContent='Researched';log('Research complete: '+id+'.');renderCommon()});
+let last=performance.now();function loop(now){let dt=Math.min(.05,(now-last)/1000);last=now;if(S.phase==='flight'){let n=Math.max(1,S.warp);for(let i=0;i<n;i++)physics(dt/n);renderFlight()}requestAnimationFrame(loop)}requestAnimationFrame(loop);
+$('view').addEventListener('pointerdown',e=>{if(S.phase==='pad')ignite()});
+$('view').addEventListener('dblclick',ignite);
+renderBuild();renderCommon();renderFlight();log('Welcome to Orbital Frontier. Assemble a vehicle to begin.');
+})();
+</script>
+<script>if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));</script>
+</body></html>
